@@ -5,7 +5,7 @@ import edu.wpi.first.wpilibj.Solenoid;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 
 public class PneumaticSubsystem extends SubsystemBase {
-    private final Solenoid m_motorSolenoid = new Solenoid(PneumaticsModuleType.REVPH, 0);
+    private final Solenoid m_motorSolenoid = new Solenoid(PneumaticsModuleType.CTREPCM, 0);
 
     public PneumaticSubsystem() {
         // Solenoid initializes to false automatically
