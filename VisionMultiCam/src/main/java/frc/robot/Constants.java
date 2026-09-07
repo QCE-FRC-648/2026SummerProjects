@@ -131,6 +131,27 @@ public final class Constants
     //Climb motors Rev Neo Spark Max
     public static final int ClimbGoUpMotor1CanID              = 29;
     //public static final int ClimbGoUpMotor2CanID              = 32;
+
+    //Turret rotation motor Rev Neo Spark Max
+    public static final int TurretRotationMotorCanID          = 33;
+  }
+
+  public static class Turret {
+    // Gear ratio between the turret rotation motor and the turret itself (motor rotations per turret rotation)
+    public static final double kGearRatio = 100.0;
+    // Soft limits for turret rotation, measured in degrees relative to robot-forward (0 deg)
+    public static final double kMinAngleDeg = -170.0;
+    public static final double kMaxAngleDeg = 170.0;
+    // Maximum turret rotation speed in degrees per second
+    public static final double kMaxSpeedDegPerSec = 180.0;
+    // PID gains for turret position control (in motor rotations)
+    public static final double kP = 5.0;
+    public static final double kI = 0.0;
+    public static final double kD = 0.0;
+    // Tolerance, in degrees, considered "at target"
+    public static final double kToleranceDeg = 1.0;
+    // Current limit for the turret motor, in amps
+    public static final int kCurrentLimitAmps = 40;
   }
 
 

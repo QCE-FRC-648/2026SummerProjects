@@ -19,7 +19,10 @@ import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 import frc.robot.Constants.OperatorConstants;
+import frc.robot.Constants.FieldObjectLocations;
+import frc.robot.commands.turret.AimTurretAtPoint;
 import frc.robot.subsystems.swervedrive.SwerveSubsystem;
+import frc.robot.subsystems.turret.TurretSubsystem;
 import java.io.File;
 import swervelib.SwerveInputStream;
 import com.pathplanner.lib.auto.AutoBuilder;
@@ -50,6 +53,7 @@ public class RobotContainer
   // The robot's subsystems and commands are defined here...
   private final SwerveSubsystem       drivebase  = new SwerveSubsystem(new File(Filesystem.getDeployDirectory(),
                                                                                 "swerve/neo"));
+  private final TurretSubsystem       turret     = new TurretSubsystem();
 
   /**
    * Converts driver input into a field-relative ChassisSpeeds that is controlled by angular velocity.
@@ -195,6 +199,14 @@ public class RobotContainer
       driverXbox.leftBumper().whileTrue(Commands.runOnce(drivebase::lock, drivebase).repeatedly());
       driverXbox.rightBumper().onTrue(Commands.none());
     }
+
+    // Aim the turret at the alliance-specific hub while the right trigger is held, tracking the
+    // target continuously as the robot moves.
+    driverXbox.rightTrigger().whileTrue(new AimTurretAtPoint(turret, drivebase, () ->
+        (DriverStation.getAlliance().isPresent()
+         && DriverStation.getAlliance().get() == DriverStation.Alliance.Red)
+        ? FieldObjectLocations.RED_HUB.pos
+        : FieldObjectLocations.BLUE_HUB.pos));
 
   }
 
