@@ -2,28 +2,27 @@
   "$schema": "https://config.yagsl.com/schemas/module.json",
   "drive": {
     "type": "sparkmax_neo",
-    "id": 6,
+    "id": 4,
     "canbus": ""
   },
   "angle": {
     "type": "sparkmax_neo",
-    "id": 7,
+    "id": 5,
     "canbus": ""
   },
   "inverted": {
     "drive": false,
     "angle": false
   },
-  "absoluteEncoder": {
-    "type": "cancoder_can",
-    "id": 14,
+  "encoder": {
+    "type": "cancoder",
+    "id": 21,
     "channel": 0,
     "canbus": ""
   },
-  "absoluteEncoderOffset": 0,
-  "absoluteEncoderInverted": false,
+  "absoluteEncoderOffset": 2.079554319381714,
   "location": {
-    "front": -11,
-    "left": 9
+    "front": 11,
+    "left": -11
   }
 }
