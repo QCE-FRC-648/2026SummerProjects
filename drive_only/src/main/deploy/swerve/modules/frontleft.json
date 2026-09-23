@@ -11,8 +11,8 @@
     "canbus": ""
   },
   "inverted": {
-    "drive": false,
-    "angle": false
+    "drive": true,
+    "angle": true
   },
   "encoder": {
     "type": "cancoder",
@@ -20,7 +20,8 @@
     "channel": 0,
     "canbus": ""
   },
-  "absoluteEncoderOffset": 224.560546875,
+  "absoluteEncoderOffset": 224.912109375,
+  "absoluteEncoderInverted": false,
   "location": {
     "front": 11,
     "left": 11
