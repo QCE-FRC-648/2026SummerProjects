@@ -23,10 +23,13 @@ import frc.robot.Constants.FieldObjectLocations;
 import frc.robot.commands.turret.AimTurretAtPoint;
 import frc.robot.subsystems.swervedrive.SwerveSubsystem;
 import frc.robot.subsystems.turret.TurretSubsystem;
+import frc.robot.subsystems.hood.HoodSubsystem;
+import frc.robot.Constants.OperatorConstants;
 import java.io.File;
 import swervelib.SwerveInputStream;
 import com.pathplanner.lib.auto.AutoBuilder;
 import edu.wpi.first.math.MathUtil;
+import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj.PowerDistribution;
 import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
@@ -48,12 +51,14 @@ public class RobotContainer
 
   // Replace with CommandPS4Controller or CommandJoystick if needed
   final         CommandXboxController driverXbox = new CommandXboxController(0);
+  final         CommandXboxController operatorXbox = new CommandXboxController(OperatorConstants.OPERATOR_PORT);
   private final SendableChooser<Command> autoChooser;
   
   // The robot's subsystems and commands are defined here...
   private final SwerveSubsystem       drivebase  = new SwerveSubsystem(new File(Filesystem.getDeployDirectory(),
                                                                                 "swerve/neo"));
   private final TurretSubsystem       turret     = new TurretSubsystem();
+  private final HoodSubsystem         hood       = new HoodSubsystem();
 
   /**
    * Converts driver input into a field-relative ChassisSpeeds that is controlled by angular velocity.
@@ -123,6 +128,8 @@ public class RobotContainer
     DriverStation.silenceJoystickConnectionWarning(true);
     autoChooser = AutoBuilder.buildAutoChooser("Pass The Line Auto");
     SmartDashboard.putData("Auto Mode", autoChooser);
+    // Expose configurable manual turret rate on SmartDashboard
+    SmartDashboard.putNumber("Turret/ManualMaxRateDegPerSec", frc.robot.Constants.Turret.kManualMaxRateDegPerSec);
   }
 
   /**
@@ -207,6 +214,72 @@ public class RobotContainer
          && DriverStation.getAlliance().get() == DriverStation.Alliance.Red)
         ? FieldObjectLocations.RED_HUB.pos
         : FieldObjectLocations.BLUE_HUB.pos));
+
+  // Manual turret control: left stick X commands a turret angular rate. We apply deadband and cubic
+    // shaping so small stick deflections produce fine control while large deflections spin faster.
+  // Read the runtime-tunable manual max rate from SmartDashboard (fallback to constant if missing)
+  double maxRateDegPerSec = SmartDashboard.getNumber("Turret/ManualMaxRateDegPerSec", frc.robot.Constants.Turret.kManualMaxRateDegPerSec);
+    final double deadband = OperatorConstants.DEADBAND;
+    // Track last time to integrate velocity into angle precisely
+    final double[] lastTime = {Timer.getFPGATimestamp()};
+
+    // small hold deadband size; inside this, snap to current angle to avoid slow drift
+    final double holdDeadband = 0.03;
+  Trigger manualTurretTrigger = new Trigger(() -> Math.abs(operatorXbox.getLeftX()) > deadband);
+    manualTurretTrigger.whileTrue(
+        Commands.run(() -> {
+          double now = Timer.getFPGATimestamp();
+          double dt = now - lastTime[0];
+          if (dt <= 0) {
+            dt = 0.02;
+          }
+          lastTime[0] = now;
+
+          // Read axis and apply scaled cubic shaping for fine control near center
+          double raw = operatorXbox.getLeftX();
+          // If inside very small hold deadband, snap target to current angle to prevent slow movement
+          if (Math.abs(raw) < holdDeadband) {
+            turret.setTargetAngle(turret.getAngleDeg());
+            return;
+          }
+          double sign = Math.signum(raw);
+          double mag = Math.abs(raw);
+          // normalize to 0..1 after deadband
+          double norm = MathUtil.applyDeadband(mag, deadband);
+          // cubic shaping
+          double shaped = Math.pow(norm, 3);
+          double cmd = sign * shaped;
+
+          double rateDegPerSec = cmd * maxRateDegPerSec;
+          double deltaDeg = rateDegPerSec * dt;
+          turret.setTargetAngle(turret.getTargetAngleDeg() + deltaDeg);
+        }, turret)
+    );
+
+    // Hood manual control: right stick Y up/down adjusts hood angle while held
+    // Expose hood manual rate on SmartDashboard
+    SmartDashboard.putNumber("Hood/ManualRateDegPerSec", frc.robot.Constants.Hood.kManualRateDegPerSec);
+    final double[] lastTimeHood = {Timer.getFPGATimestamp()};
+    Trigger manualHoodTrigger = new Trigger(() -> Math.abs(operatorXbox.getRightY()) > OperatorConstants.DEADBAND);
+    manualHoodTrigger.whileTrue(Commands.run(() -> {
+      double now = Timer.getFPGATimestamp();
+      double dt = now - lastTimeHood[0];
+      if (dt <= 0) dt = 0.02;
+      lastTimeHood[0] = now;
+
+      double raw = -operatorXbox.getRightY(); // up should be positive
+      double mag = Math.abs(raw);
+      double norm = MathUtil.applyDeadband(mag, OperatorConstants.DEADBAND);
+      double shaped = Math.pow(norm, 3);
+      double cmd = Math.signum(raw) * shaped;
+
+      double maxHoodRate = SmartDashboard.getNumber("Hood/ManualRateDegPerSec", frc.robot.Constants.Hood.kManualRateDegPerSec);
+      double deltaDeg = cmd * maxHoodRate * dt;
+      double newTarget = hood.getTargetAngleDeg() + deltaDeg;
+      // Clamp before setting; hood subsystem also clamps but guard here
+      newTarget = Math.max(frc.robot.Constants.Hood.kMinAngleDeg, Math.min(frc.robot.Constants.Hood.kMaxAngleDeg, newTarget));
+      hood.setTargetAngle(newTarget);
+    }, hood));
 
   }
 

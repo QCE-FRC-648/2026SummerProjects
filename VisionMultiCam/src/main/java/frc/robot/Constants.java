@@ -85,24 +85,26 @@ public final class Constants
   {
     // CAN IDs
     //Swerver motor 1 Front Right Neo Spark Max
-    public static final int SwerveFrontRightDriveMotorCanID  = 10;
-    public static final int SwerveFrontRightSteerMotorCanID  = 11;
-    public static final int CanCoderFrontRight               = 20;
-    
-    //Swerver motor 2 Back Right Neo Spark Max
-    public static final int SwerveBackRightDriveMotorCanID   = 12;
-    public static final int SwerveBackRightSteerMotorCanID   = 13;
-    public static final int CanCoderBackRight                = 21;
+    // Swerve module CAN IDs come from deploy/swerve/modules/*.json
+    // Front-left module
+    public static final int SwerveFrontLeftDriveMotorCanID   = 2;
+    public static final int SwerveFrontLeftSteerMotorCanID   = 3;
+    public static final int CanCoderFrontLeft                = 19;
 
-    //swerver motor 3 Back Left Neo Spark Max
-    public static final int SwerveBackLeftDriveMotorCanID    = 14;
-    public static final int SwerveBackLeftSteerMotorCanID    = 15;
-    public static final int CanCoderBackLeft                 = 22;
+    // Front-right module
+    public static final int SwerveFrontRightDriveMotorCanID  = 4;
+    public static final int SwerveFrontRightSteerMotorCanID  = 5;
+    public static final int CanCoderFrontRight               = 21;
 
-    //swerver motor 4 Front Left Neo Spark Max
-    public static final int SwerveFrontLeftDriveMotorCanID   = 16;
-    public static final int SwerveFrontLeftSteerMotorCanID   = 17;
-    public static final int CanCoderFrontLeft                = 23;
+    // Back-left module
+    public static final int SwerveBackLeftDriveMotorCanID    = 9;
+    public static final int SwerveBackLeftSteerMotorCanID    = 8;
+    public static final int CanCoderBackLeft                 = 20;
+
+    // Back-right module
+    public static final int SwerveBackRightDriveMotorCanID   = 6;
+    public static final int SwerveBackRightSteerMotorCanID   = 7;
+    public static final int CanCoderBackRight                = 18;
 
     //Flywheel motors Vortex Spark Flex
     public static final int FlywheelMotor1CanID              = 19;
@@ -126,14 +128,16 @@ public final class Constants
     public static final int FuelAgitatorMotor2CanID           = 32;
 
     //Launcher hood motor Rev Neo Spark Max
-    public static final int LauncherHoodMotorCanID          = 30;
+  public static final int LauncherHoodMotorCanID          = 11;
 
     //Climb motors Rev Neo Spark Max
     public static final int ClimbGoUpMotor1CanID              = 29;
     //public static final int ClimbGoUpMotor2CanID              = 32;
 
     //Turret rotation motor Rev Neo Spark Max
-    public static final int TurretRotationMotorCanID          = 33;
+  public static final int TurretRotationMotorCanID          = 10;
+
+
   }
 
   public static class Turret {
@@ -144,6 +148,8 @@ public final class Constants
     public static final double kMaxAngleDeg = 170.0;
     // Maximum turret rotation speed in degrees per second
     public static final double kMaxSpeedDegPerSec = 180.0;
+  // Manual control maximum rate (full-stick -> deg/s), tunable on SmartDashboard
+  public static final double kManualMaxRateDegPerSec = 180.0;
     // PID gains for turret position control (in motor rotations)
     public static final double kP = 5.0;
     public static final double kI = 0.0;
@@ -152,6 +158,23 @@ public final class Constants
     public static final double kToleranceDeg = 1.0;
     // Current limit for the turret motor, in amps
     public static final int kCurrentLimitAmps = 40;
+  }
+
+  public static class Hood {
+    // Hood angular range (degrees)
+    public static final double kMinAngleDeg = 0.0;
+    public static final double kMaxAngleDeg = 60.0;
+    // How many degrees of hood movement per motor rotation (set to 360 if 1:1, change for gearing)
+    public static final double kDegreesPerMotorRotation = 360.0;
+    // PID for hood position
+    public static final double kP = 1.0;
+    public static final double kI = 0.0;
+    public static final double kD = 0.0;
+    public static final double kToleranceDeg = 0.5;
+    // Manual speed (degrees per second at full stick)
+    public static final double kManualRateDegPerSec = 20.0;
+    // Current limit
+    public static final int kCurrentLimitAmps = 20;
   }
 
 
